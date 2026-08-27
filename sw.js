@@ -1,4 +1,4 @@
-const CACHE = "hallenwijzer-v3";
+const CACHE = "hallenwijzer-55c865d80b";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest",
                 "./icon-192.png", "./icon-512.png", "./icon-maskable.png"];
 

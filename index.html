@@ -315,6 +315,26 @@ body:has(.livebar:not([hidden])) main{padding-bottom:180px; display:flex; flex-d
 .diag{display:flex; justify-content:space-between; gap:12px; padding:4px 0; border-bottom:1px solid currentColor; font-size:12px}
 .diag b{text-align:right}
 
+/* ---- uitleg: op het beginscherm zetten ---- */
+.install{
+  display:flex; gap:11px; align-items:flex-start; background:var(--accent-soft);
+  border:1px solid var(--accent); border-radius:12px; padding:12px; font-size:13px;
+  line-height:1.5; color:var(--ink);
+}
+.install[hidden]{display:none}
+.install-icon{flex:none; margin-top:1px; color:var(--ink)}
+.install b{display:block; margin-bottom:3px; font-size:14px}
+.install ol{margin:7px 0 0; padding-left:18px}
+.install li{margin-bottom:3px}
+.install .share-glyph{
+  display:inline-flex; vertical-align:-4px; margin:0 2px; padding:1px 3px;
+  border:1px solid var(--ink-3); border-radius:4px;
+}
+.install-close{
+  flex:none; width:28px; height:28px; border-radius:7px; border:1px solid var(--ink-3);
+  color:var(--ink-2); font-size:15px; line-height:1; display:grid; place-items:center;
+}
+
 /* ---- waar sta je ---- */
 .hererow{
   display:flex; align-items:center; gap:10px; background:var(--surface);
@@ -448,6 +468,22 @@ body:has(.livebar:not([hidden])) main{padding-bottom:180px; display:flex; flex-d
         <div><div class="stat-k">Haltes</div><div class="stat-v" id="s-stops">0</div></div>
         <div><div class="stat-k">Looptijd</div><div class="stat-v" id="s-walk">0</div></div>
         <div><div class="stat-k">Knelpunten</div><div class="stat-v" id="s-risk">0</div></div>
+      </div>
+      <div class="install" id="install" hidden>
+        <span class="install-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M12 3l-3.5 3.5M12 3l3.5 3.5"/><path d="M6 12v7.5A1.5 1.5 0 0 0 7.5 21h9a1.5 1.5 0 0 0 1.5-1.5V12"/></svg>
+        </span>
+        <div style="flex:1;min-width:0">
+          <b>Zet dit op je beginscherm</b>
+          Dan werkt hij ook zonder bereik, en opent hij als een gewone app.
+          <ol>
+            <li>Tik onderin Safari op de deelknop<span class="share-glyph"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M12 3l-3.5 3.5M12 3l3.5 3.5"/><path d="M6 12v7.5A1.5 1.5 0 0 0 7.5 21h9a1.5 1.5 0 0 0 1.5-1.5V12"/></svg></span></li>
+            <li><b style="display:inline">Scroll in dat menu omlaag</b> \u2014 voorbij Kopieer en Voeg bladwijzer toe</li>
+            <li>Tik op <b style="display:inline">Zet op beginscherm</b></li>
+          </ol>
+          Plan je dag daarna in dat nieuwe icoon: de app heeft zijn eigen opslag, los van Safari.
+        </div>
+        <button class="install-close" id="install-close" aria-label="Uitleg sluiten">&times;</button>
       </div>
       <div class="hererow">
         <label for="heresel">Ik sta nu bij</label>
@@ -1482,6 +1518,24 @@ $("dwell").value = String(state.dwell);
 $("browse").value = String(state.browse);
 $("fillcat").innerHTML = `<option value="">alle categorieen</option>` +
   CATEGORIES.map(c => `<option value="${escape(c)}"${c === state.fillcat ? " selected" : ""}>${escape(c)}</option>`).join("");
+
+/* De uitleg alleen tonen waar hij van toepassing is: op iOS, in Safari zelf,
+   en niet als de app al vanaf het beginscherm draait of in een frame zit. */
+(() => {
+  const iOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+              (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const installed = navigator.standalone === true ||
+                    window.matchMedia("(display-mode: standalone)").matches;
+  const framed = window !== window.top;
+  let dismissed = false;
+  try { dismissed = localStorage.getItem("ifa-install-uitleg") === "weg"; } catch (err) { /* opslag geblokkeerd */ }
+
+  if (iOS && !installed && !framed && !dismissed) $("install").hidden = false;
+  $("install-close").addEventListener("click", () => {
+    $("install").hidden = true;
+    try { localStorage.setItem("ifa-install-uitleg", "weg"); } catch (err) { /* geeft niet */ }
+  });
+})();
 
 renderAll();
 fitMap();

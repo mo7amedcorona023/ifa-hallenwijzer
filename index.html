@@ -9,6 +9,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Hallenwijzer">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png" type="image/png">
 <style>*{-webkit-tap-highlight-color:transparent}html,body{margin:0;padding:0}</style>
 <title>IFA Hallenwijzer</title>
 <style>
@@ -1489,5 +1492,15 @@ if (navigator.geolocation) startLive();
 else showDiagnosis("Deze browser heeft geen locatievoorziening.");
 </script>
 
+<script>
+// De service worker legt de app in de cache. Zonder hem haalt iOS de pagina
+// elke keer van het net, en dan heb je op de beursvloer zonder bereik niets.
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js", { scope: "./" })
+      .catch(() => { /* zonder cache werkt de app nog gewoon, alleen online */ });
+  });
+}
+</script>
 </body>
 </html>
